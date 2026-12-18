@@ -159,7 +159,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
   <div class="status" id="status"><span class="dot-s"></span><span id="statusText">Сейчас показан WebP-постер</span></div>
   <div class="cards">
     <div class="card">Первый экран сейчас (до видео)<b id="firstWeight">считаем…</b><small>HTML + стили + скрипт + постер + логотип</small></div>
-    <div class="card good">Видео на главной раньше<b>≈ 42,3 МБ</b><small>4 исходных ролика RevSlider (14,8 + 7,3 + 11,3 + 9,3 МБ)</small></div>
+    <div class="card good">Видео на главной раньше<b>≈ 42,8 МБ</b><small>4 исходных ролика RevSlider (14,8 + 7,3 + 11,3 + 9,3 МБ)</small></div>
   </div>
   <table>
     <thead><tr><th>Слайд</th><th>Исходное видео</th><th class="num">Было</th><th class="num">Стало</th><th class="num">Постер WebP</th></tr></thead>
@@ -187,7 +187,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
   var saveData=navigator.connection && navigator.connection.saveData;
 
   function log(msg){var li=document.createElement('li');li.textContent=msg;logEl.appendChild(li);}
-  function fmt(s){return s.toFixed(1).replace('.',',')+' с';}
+  function fmt(s){return s<0.1?'менее 0,1 с':s.toFixed(1).replace('.',',')+' с';}
 
   function ensurePoster(i){
     var img=slides[i].querySelector('img[data-src]');
