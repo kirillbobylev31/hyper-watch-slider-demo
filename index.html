@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Hyper Watch — демо лёгкого слайдера первого экрана</title>
+<link rel="preload" as="image" href="assets/slide-1.webp" type="image/webp" fetchpriority="high" imagesrcset="assets/slide-1-mobile.webp 800w, assets/slide-1.webp 1280w" imagesizes="100vw">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap"></noscript>
+<style>
+:root{--green:#43b02a;--font:"Rubik",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#fff;font-family:var(--font);color:#222}
+.hero{position:relative;width:100%;height:100vh;height:100svh;max-height:900px;min-height:560px;overflow:hidden;background:#0b0b0b;color:#fff;touch-action:pan-y}
+.slides,.slide{position:absolute;inset:0}
+.slide{opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s linear .8s}
+.slide.is-active{opacity:1;visibility:visible;transition:opacity .8s ease,visibility 0s}
+.slide picture,.slide img,.slide video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.slide video{opacity:0;transition:opacity .9s ease;z-index:1}
+.slide video.is-playing{opacity:1}
+.slide::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:2}
+.inner{position:relative;z-index:3;max-width:1240px;height:100%;margin:0 auto;padding:0 15px}
+.content{position:absolute;right:15px;top:50%;transform:translateY(-50%);text-align:right;display:flex;flex-direction:column;align-items:flex-end}
+.sub{margin:0 0 22px;font-size:30px;font-weight:400;line-height:1.2;text-shadow:1px 1px 5px #000;text-transform:uppercase}
+.title{margin:0;font-size:100px;font-weight:700;line-height:1;text-shadow:1px 1px 5px #000}
+.btn{display:inline-block;margin-top:150px;padding:0 50px;height:55px;line-height:55px;background:var(--green);color:#fff;font-size:20px;font-weight:500;text-decoration:none;border-radius:3px;text-transform:uppercase;transition:filter .2s}
+.btn:hover{filter:brightness(1.2)}
+.slide[data-i="3"] .sub{margin-bottom:22px}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:44px;height:64px;border:0;background:transparent;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;opacity:.9}
+.arrow:hover{opacity:1}
+.arrow svg{width:22px;height:22px;stroke:#fff;stroke-width:2.4;fill:none}
+.arrow.prev{left:14px}.arrow.next{right:14px}
+.dots{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);z-index:5;display:flex;gap:5px;padding:9px 10px;border-radius:18px;background:rgba(120,120,120,.55)}
+.dot{width:12px;height:12px;border-radius:50%;border:0;padding:0;background:#3a3a3a;cursor:pointer}
+.dot[aria-selected="true"]{background:#fff}
+/* header mock (как на сайте, прозрачная шапка поверх слайдера) */
+.hdr{position:absolute;left:0;right:0;top:0;z-index:6;color:#fff}
+.topbar{display:flex;align-items:center;gap:14px;height:34px;padding:0 22px;font-size:13px;border-bottom:1px solid rgba(255,255,255,.12)}
+.soc{display:flex;gap:8px}
+.soc i{width:20px;height:20px;border-radius:50%;display:inline-block}
+.soc .wa{background:#25d366}.soc .tg{background:#2aabee}.soc .mx{background:#6c5ce7}
+.mainbar{display:flex;align-items:center;justify-content:space-between;height:92px;padding:0 22px}
+.logo img{width:64px;height:64px;display:block}
+.menu{display:flex;gap:26px;list-style:none;margin:0;padding:0;font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.3px}
+.menu a{color:#fff;text-decoration:none}
+.tools{display:flex;gap:14px}
+.tools span{width:40px;height:40px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center}
+.tools svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2}
+.burger{display:none;background:none;border:0;padding:0}
+.burger svg{width:26px;height:26px;stroke:#fff;stroke-width:2}
+/* info panel */
+.panel{max-width:980px;margin:28px auto 48px;padding:0 18px;font-size:15px;line-height:1.5}
+.panel h1{font-size:22px;margin:0 0 6px}
+.panel .lead{color:#555;margin:0 0 18px}
+.status{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:8px;background:#f3f6f2;border:1px solid #d9e6d4;margin-bottom:18px}
+.dot-s{width:10px;height:10px;border-radius:50%;background:#d9a400;flex:none}
+.status.ok .dot-s{background:var(--green)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.card{border:1px solid #e3e3e3;border-radius:8px;padding:14px 16px}
+.card b{display:block;font-size:26px;margin-top:4px}
+.card.good b{color:var(--green)}
+.card small{color:#666}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid #e6e6e6;text-align:left}
+th{background:#fafafa;font-weight:500}
+td.num,th.num{text-align:right;white-space:nowrap}
+.note{color:#666;font-size:13px;margin-top:14px}
+.log{margin:10px 0 0;padding:0;list-style:none;font-size:13px;color:#444}
+.log li{padding:2px 0}
+@media (max-width:1024px){
+  .menu{display:none}.burger{display:block}
+  .mainbar{height:80px}
+  .title{font-size:72px}
+}
+@media (max-width:767px){
+  .hero{height:100svh;min-height:560px;max-height:760px}
+  .topbar{display:none}
+  .mainbar{height:84px;padding:0 16px}
+  .logo{position:absolute;left:50%;transform:translateX(-50%)}
+  .logo img{width:56px;height:56px}
+  .tools span:first-child{display:none}
+  .content{right:35px}
+  .sub{font-size:20px;margin-bottom:14px}
+  .title{font-size:50px;line-height:1}
+  .btn{margin-top:110px;padding:0 28px;height:46px;line-height:46px;font-size:18px}
+  .arrow.prev{left:2px}.arrow.next{right:2px}
+  .cards{grid-template-columns:1fr}
+  table{font-size:13px}
+  th,td{padding:6px}
+}
+</style>
+</head>
+<body>
+<section class="hero" id="hero" aria-roledescription="карусель" aria-label="Коллекции 2026–2027">
+  <div class="slides" id="slides">
+    <div class="slide is-active" data-i="0" data-video="assets/slide-1.mp4">
+      <picture>
+        <source media="(max-width: 767px)" srcset="assets/slide-1-mobile.webp" type="image/webp">
+        <img src="assets/slide-1.webp" srcset="assets/slide-1-mobile.webp 800w, assets/slide-1.webp 1280w" sizes="100vw" width="1280" height="720" alt="Richard Mille" fetchpriority="high" decoding="async">
+      </picture>
+      <div class="inner"><div class="content">
+        <p class="sub">КОЛЛЕКЦИИ 2026 - 2027 ГОДА</p>
+        <h2 class="title">Richard<br>Mille</h2>
+        <a class="btn" href="https://hyper-watch.online/product-category/richard-mille/novinki-richard-mille-2026-2027/">СМОТРЕТЬ</a>
+      </div></div>
+    </div>
+    <div class="slide" data-i="1" data-video="assets/slide-2.mp4" aria-hidden="true">
+      <img data-src="assets/slide-2.webp" width="1600" height="900" alt="Audemars Piguet" decoding="async">
+      <div class="inner"><div class="content">
+        <p class="sub">КОЛЛЕКЦИИ 2026 - 2027 ГОДА</p>
+        <h2 class="title">Audemars<br>Piguet</h2>
+        <a class="btn" href="https://hyper-watch.online/product-category/audemars-piguet/novinki-audemars-piguet-2026-2027/">СМОТРЕТЬ</a>
+      </div></div>
+    </div>
+    <div class="slide" data-i="2" data-video="assets/slide-3.mp4" aria-hidden="true">
+      <img data-src="assets/slide-3.webp" width="1600" height="900" alt="Patek Philippe" decoding="async">
+      <div class="inner"><div class="content">
+        <p class="sub">КОЛЛЕКЦИИ 2026 - 2027 ГОДА</p>
+        <h2 class="title">Patek<br>Philippe</h2>
+        <a class="btn" href="https://hyper-watch.online/product-category/patek-philippe/novinki-patek-philippe-2026-2027/">СМОТРЕТЬ</a>
+      </div></div>
+    </div>
+    <div class="slide" data-i="3" data-video="assets/slide-4.mp4" aria-hidden="true">
+      <img data-src="assets/slide-4.webp" width="1600" height="900" alt="Rolex" decoding="async">
+      <div class="inner"><div class="content">
+        <p class="sub">КОЛЛЕКЦИИ 2026 - 2027 ГОДА</p>
+        <h2 class="title">Rolex</h2>
+        <a class="btn" href="https://hyper-watch.online/product-category/rolex/novinki-rolex-2026-2027/">СМОТРЕТЬ</a>
+      </div></div>
+    </div>
+  </div>
+
+  <button class="arrow prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="arrow next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div class="dots" role="tablist" aria-label="Слайды">
+    <button class="dot" type="button" role="tab" aria-selected="true" aria-label="Слайд 1"></button>
+    <button class="dot" type="button" role="tab" aria-selected="false" aria-label="Слайд 2"></button>
+    <button class="dot" type="button" role="tab" aria-selected="false" aria-label="Слайд 3"></button>
+    <button class="dot" type="button" role="tab" aria-selected="false" aria-label="Слайд 4"></button>
+  </div>
+
+  <header class="hdr" aria-hidden="true">
+    <div class="topbar"><span>+7 (499) 390-12-72</span><span class="soc"><i class="wa"></i><i class="tg"></i><i class="mx"></i></span></div>
+    <div class="mainbar">
+      <button class="burger" type="button" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <a class="logo" href="https://hyper-watch.online/" tabindex="-1"><img src="assets/logo.webp" width="64" height="64" alt="Hyper Watch" decoding="async"></a>
+      <ul class="menu"><li><a href="https://hyper-watch.online/" tabindex="-1">Главная</a></li><li><a href="https://hyper-watch.online/shop/" tabindex="-1">Каталог</a></li><li><a href="https://hyper-watch.online/" tabindex="-1">Доставка</a></li><li><a href="https://hyper-watch.online/" tabindex="-1">Гарантии</a></li><li><a href="https://hyper-watch.online/" tabindex="-1">Отзывы</a></li><li><a href="https://hyper-watch.online/about-us/" tabindex="-1">О нас</a></li><li><a href="https://hyper-watch.online/" tabindex="-1">Контакты</a></li></ul>
+      <div class="tools"><span><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span><span><svg viewBox="0 0 24 24"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></span></div>
+    </div>
+  </header>
+</section>
+
+<section class="panel">
+  <h1>Демо: лёгкий слайдер первого экрана для hyper-watch.online</h1>
+  <p class="lead">Замена RevSlider «Slider 1». Те же 4 слайда, тексты, кнопки и ссылки. Первый экран сразу показывает WebP-постер и текст, видео подгружается позже.</p>
+  <div class="status" id="status"><span class="dot-s"></span><span id="statusText">Сейчас показан WebP-постер</span></div>
+  <div class="cards">
+    <div class="card">Первый экран сейчас (до видео)<b id="firstWeight">считаем…</b><small>HTML + стили + скрипт + постер + логотип</small></div>
+    <div class="card good">Видео на главной раньше<b>≈ 42,3 МБ</b><small>4 исходных ролика RevSlider (14,8 + 7,3 + 11,3 + 9,3 МБ)</small></div>
+  </div>
+  <table>
+    <thead><tr><th>Слайд</th><th>Исходное видео</th><th class="num">Было</th><th class="num">Стало</th><th class="num">Постер WebP</th></tr></thead>
+    <tbody>
+      <tr><td>1. Richard Mille</td><td>…zapyaste_2.mp4, 1280×720, 30 с</td><td class="num">14,84 МБ</td><td class="num">2,34 МБ</td><td class="num">82 КБ (+46 КБ моб.)</td></tr>
+      <tr><td>2. Audemars Piguet</td><td>2.mp4, 3840×2160, 9,5 с</td><td class="num">7,31 МБ</td><td class="num">1,33 МБ</td><td class="num">35 КБ</td></tr>
+      <tr><td>3. Patek Philippe</td><td>3.mp4, 1920×1080, 9,8 с</td><td class="num">11,34 МБ</td><td class="num">0,94 МБ</td><td class="num">62 КБ</td></tr>
+      <tr><td>4. Rolex</td><td>4.webm, 3840×2160, 13 с</td><td class="num">9,31 МБ</td><td class="num">2,30 МБ</td><td class="num">52 КБ</td></tr>
+      <tr><td><b>Итого видео</b></td><td></td><td class="num"><b>42,80 МБ</b></td><td class="num"><b>6,91 МБ</b></td><td class="num"></td></tr>
+    </tbody>
+  </table>
+  <ul class="log" id="log"></ul>
+  <p class="note">Все пережатые ролики — MP4 H.264, 1280×720, без звука. Видео слайдов 2–4 грузятся только при переключении на слайд. Шапка сверху — макет для сходства с сайтом, рабочий сайт не изменялся.</p>
+</section>
+
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var dots=[].slice.call(document.querySelectorAll('.dot'));
+  var hero=document.getElementById('hero');
+  var cur=0, n=slides.length;
+  var statusEl=document.getElementById('status'), statusText=document.getElementById('statusText'), logEl=document.getElementById('log');
+  var t0=performance.now();
+  var reduce=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var saveData=navigator.connection && navigator.connection.saveData;
+
+  function log(msg){var li=document.createElement('li');li.textContent=msg;logEl.appendChild(li);}
+  function fmt(s){return s.toFixed(1).replace('.',',')+' с';}
+
+  function ensurePoster(i){
+    var img=slides[i].querySelector('img[data-src]');
+    if(img){img.src=img.getAttribute('data-src');img.removeAttribute('data-src');}
+  }
+
+  function loadVideo(i, reason){
+    var s=slides[i];
+    if(s._video || reduce || saveData) return;
+    var v=document.createElement('video');
+    v.muted=true; v.defaultMuted=true; v.loop=true; v.playsInline=true; v.setAttribute('playsinline',''); v.setAttribute('muted','');
+    v.preload='auto'; v.setAttribute('aria-hidden','true'); v.tabIndex=-1;
+    var start=performance.now();
+    s._video=v;
+    v.addEventListener('playing', function(){
+      if(v._shown) return; v._shown=true;
+      v.classList.add('is-playing');
+      var took=(performance.now()-start)/1000;
+      if(i===0){
+        statusEl.classList.add('ok');
+        statusText.textContent='Видео подгружено и играет — через '+fmt((performance.now()-t0)/1000)+' после открытия страницы (загрузка ролика '+fmt(took)+', причина: '+reason+')';
+      }
+      log('Слайд '+(i+1)+': видео начало играть за '+fmt(took)+' ('+reason+')');
+    }, {once:true});
+    v.addEventListener('canplay', function(){ var p=v.play(); if(p&&p.catch) p.catch(function(){}); });
+    v.src=s.getAttribute('data-video');
+    s.insertBefore(v, s.querySelector('.inner'));
+    v.load();
+  }
+
+  function go(i){
+    i=(i+n)%n;
+    if(i===cur) return;
+    slides[cur].classList.remove('is-active'); slides[cur].setAttribute('aria-hidden','true');
+    dots[cur].setAttribute('aria-selected','false');
+    if(slides[cur]._video) slides[cur]._video.pause();
+    cur=i;
+    ensurePoster(cur);
+    slides[cur].classList.add('is-active'); slides[cur].removeAttribute('aria-hidden');
+    dots[cur].setAttribute('aria-selected','true');
+    if(slides[cur]._video){ var p=slides[cur]._video.play(); if(p&&p.catch) p.catch(function(){}); }
+    else loadVideo(cur,'переключение на слайд');
+    ensurePoster((cur+1)%n);
+  }
+
+  document.querySelector('.arrow.prev').addEventListener('click',function(){go(cur-1);});
+  document.querySelector('.arrow.next').addEventListener('click',function(){go(cur+1);});
+  dots.forEach(function(d,i){d.addEventListener('click',function(){go(i);});});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowLeft') go(cur-1);
+    else if(e.key==='ArrowRight') go(cur+1);
+  });
+  var sx=0, sy=0, tracking=false;
+  hero.addEventListener('touchstart',function(e){var t=e.changedTouches[0];sx=t.clientX;sy=t.clientY;tracking=true;},{passive:true});
+  hero.addEventListener('touchend',function(e){
+    if(!tracking) return; tracking=false;
+    var t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy;
+    if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)*1.2) go(dx<0?cur+1:cur-1);
+  },{passive:true});
+
+  // Видео первого слайда: после window.load + 1,5 с или по первому действию пользователя
+  var started=false, timer=null;
+  var events=['pointerdown','keydown','touchstart','scroll','wheel'];
+  function startFirst(reason){
+    if(started) return; started=true;
+    clearTimeout(timer);
+    events.forEach(function(ev){window.removeEventListener(ev,onInteract,true);});
+    loadVideo(0,reason);
+  }
+  function onInteract(){ if(started) return; startFirst('действие посетителя'); }
+  function arm(){
+    timer=setTimeout(function(){startFirst('1,5 с после загрузки');},1500);
+    events.forEach(function(ev){window.addEventListener(ev,onInteract,{capture:true,passive:true});});
+  }
+  if(document.readyState==='complete') arm(); else window.addEventListener('load',arm);
+
+  // Вес первой загрузки по данным браузера
+  window.addEventListener('load',function(){
+    setTimeout(function(){
+      var total=0, parts=[];
+      var nav=performance.getEntriesByType('navigation')[0];
+      if(nav){ total+=nav.encodedBodySize||nav.transferSize||0; }
+      performance.getEntriesByType('resource').forEach(function(r){
+        if(/\.mp4(\?|$)/.test(r.name)) return;
+        if(/fonts\.(googleapis|gstatic)\.com/.test(r.name)) return;
+        total+=r.encodedBodySize||r.transferSize||0;
+      });
+      var el=document.getElementById('firstWeight');
+      el.textContent = total ? ('≈ '+Math.round(total/1024)+' КБ') : '≈ 100 КБ';
+    },300);
+  });
+})();
+</script>
+</body>
+</html>
